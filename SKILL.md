@@ -16,6 +16,17 @@ scripts/gn_builder.py -- --spec scatter.json --apply Ground --set Density=20 See
 ```
 `--set Name=@attr` feeds a modifier input from a named attribute. The result reports evaluated vert/face counts and node warnings. The spec format is in the script docstring; full examples are in [references/recipes.md](references/recipes.md).
 
+## House adaptation — how lugas works
+
+- Execute first, then report briefly in casual Indonesian. Never gate in-scope reversible work behind confirmation; ask only when an external fact is missing or a choice is consequential.
+- Anti-lalai: a deliverable is done only after the FINAL artifact itself is verified (opened / rendered / re-imported / measured). A log line or a sub-process claim is not evidence.
+- One task to completion before switching topics. Hand deliverables over by path in the report.
+- Never invent versions, prices, file paths or platform rules: check live, or state plainly that it's unverified.
+- Pick and combine whichever installed skills are optimal for the task without asking per skill; name the skills used in the report.
+- VM reality: Blender is NOT installed on this VM yet (lugas plans to rent a GPU). Treat local Blender execution as unavailable: prepare scripts/specs that are ready to run on the external/GPU machine, validate everything that can be validated without Blender, and state plainly what still needs a real Blender run. Scratch and render output go under `~/workspace`, never `/tmp` (512 MB tmpfs). One render at a time (1.5 shared CPU, 6 GB RAM, no GPU).
+- PATEN: lugas's project rule files override this skill on conflict. Flag the conflict to lugas instead of silently following the skill.
+- A node tree counts only when the evaluated output is non-empty, warning-free and has been looked at — an empty evaluated result (wrong domain/selection) is the classic silent failure here.
+
 ## Core concepts (get these right or nothing works)
 - **Geometry** flows left→right through sockets with **circle** shapes. **Fields** (diamond sockets) are functions evaluated per element **on the node that consumes them**, in that node's domain/context.
 - **Domains**: Point, Edge, Face, Face Corner, Spline, Instance, Layer. `Capture Attribute` freezes a field at a point in the graph (before topology changes), and `Evaluate on Domain` converts between domains.
@@ -39,7 +50,7 @@ Zones need `input.pair_with_output(output)` (spec key `pairs`), plus items on th
 
 ## Procedure
 1. Sketch the data flow: source geometry → selection/masks (fields) → generate/instance → transform/randomize → realize/merge → set materials/shading → output.
-2. `--describe` every node type you'll use, then write the spec and build. Check `node_warnings` and the evaluated counts.
+2. `--describe` every node type you'll use, then write the spec and build. Check `node_warnings` and the evaluated counts. Evaluated counts of 0 — or warnings you haven't explained — mean the tree is broken (wrong domain, empty selection) even if the build "succeeded". Fix before proceeding.
 3. Expose only meaningful inputs (density, seed, scale range, materials), with min/max set.
 4. Look at it (`look`), check `blender-asset-qa` if the result will be exported (realized geometry), and check `blender-game-optimization` for instance counts and tris.
 5. Ship: either keep it procedural (the .blend/asset library), or apply the modifier / `visual_geometry_to_objects` for exporters.
